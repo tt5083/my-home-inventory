@@ -9,6 +9,7 @@
 <title>提醒與庫存</title>
 <style>
 :root{
+  color-scheme:light;
   --bg:#f6f5f1; --card:#ffffff; --text:#1c2321; --muted:#6b7672; --line:#e5e2da;
   --accent:#0f766e; --accent-soft:#e0f2f0; --warn:#b45309; --warn-soft:#fdf0dd;
   --danger:#b3261e; --danger-soft:#fbe9e7; --radius:16px;
@@ -107,12 +108,14 @@ nav.tabs button.on{color:var(--accent);font-weight:600}
 .shop-row{display:flex;align-items:center;gap:12px}
 .shop-row .grow{flex:1;min-width:0}
 .price-low{color:var(--accent);font-weight:600}
+input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.65}
 @media (prefers-color-scheme:dark){
-  :root{--bg:#141816;--card:#1e2422;--text:#eef2f0;--muted:#9aa7a2;--line:#2e3633;
+  :root{color-scheme:dark;--bg:#141816;--card:#1e2422;--text:#eef2f0;--muted:#9aa7a2;--line:#2e3633;
     --accent-soft:#123b37;--warn-soft:#3d2c12;--danger-soft:#3d1a17}
   header{background:rgba(20,24,22,.92)}
   nav.tabs{background:rgba(30,36,34,.96)}
   .field input,.field select,.field textarea,.tpl{background:#171c1a}
+  input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.85);opacity:.9}
   .badge.gray{background:#2a322f}
 }
 </style>
@@ -886,6 +889,14 @@ $('#btn-refresh').addEventListener('click', async () => {
   if (mode === 'setup') return;
   try { await loadData(); render(); toast('已更新'); }
   catch (e){ toast('更新失敗：' + e.message); }
+});
+/* Edge/Chrome: clicking the date text alone does not open the calendar;
+   open the native picker on any click in a date field. */
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t && t.matches && t.matches('input[type="date"]') && typeof t.showPicker === 'function'){
+    try { t.showPicker(); } catch (err) { /* fall back to typing */ }
+  }
 });
 start();
 </script>
